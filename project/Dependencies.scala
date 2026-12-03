@@ -1,25 +1,21 @@
 import sbt._
 
 object Versions {
-  val doobie                              = "1.0.0-RC6"
-  val embeddedPostgres                    = "1.1.0"
-  val fs2                                 = "3.11.0"
-  val http4s                              = "0.23.26"
-  val log4cats                            = "2.6.0"
-  val log4j                               = "2.24.3"
+  val doobie                              = "1.0.0-RC12"
+  val embeddedPostgres                    = "1.1.3"
+  val fs2                                 = "3.16.0"
+  val log4j                               = "2.26.1"
   val log4jScala                          = "13.1.0"
-  val odin                                = "0.13.0"
-  val opentelemetry                       = "1.45.0"
-  val opentelemetryAlpha                  = "1.45.0-alpha"
-  val opentelemetryJavaagent              = "2.10.0"
-  val opentelemetryRuntimeTelemetryJava17 = "2.10.0-alpha"
-  val otel4s                              = "0.11.2"
-  val postgisJdbc                         = "2024.1.0"
-  val pureconfig                          = "0.17.8"
-  val scalaLogging                        = "3.9.4"
-  val scala                               = "3.4.2"
-  val scopt                               = "4.1.0"
-  val sttp                                = "3.10.1"
+  val opentelemetry                       = "1.68.0"
+  val opentelemetryAlpha                  = "1.68.0-alpha"
+  val opentelemetryJavaagent              = "2.27.0"
+  val opentelemetryRuntimeTelemetryJava17 = "2.27.0-alpha"
+  val otel4s                              = "1.2.0"
+  val postgisJdbc                         = "2025.1.1"
+  val pureconfig                          = "0.17.11"
+  val scala                               = "3.10.1"
+  val scopt                               = "4.2.0"
+  val sttp                                = "3.11.0"
   val weaver                              = "0.8.4"
 }
 
@@ -39,13 +35,7 @@ object Dependencies {
     "co.fs2"                           %% "fs2-core"                                  % Versions.fs2,
     "co.fs2"                           %% "fs2-io"                                    % Versions.fs2)
 
-  val http4s = Seq(
-    "org.http4s"                       %% "http4s-ember-client"                       % Versions.http4s,
-    "org.http4s"                       %% "http4s-blaze-client"                       % "0.23.16",
-    "org.http4s"                     %% "http4s-dsl"                                % Versions.http4s)
-
   val logging = Seq(
-    // "com.github.valskalla"             %% "odin-core"         % Versions.odin,
     "org.apache.logging.log4j"          % "log4j-core"                                % Versions.log4j,
     "org.apache.logging.log4j"          % "log4j-jul"                                 % Versions.log4j,
     "org.apache.logging.log4j"          % "log4j-slf4j2-impl"                         % Versions.log4j,
