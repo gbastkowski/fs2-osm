@@ -12,6 +12,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # a hanging test must not burn the 6 h default
+    timeout-minutes: 45
     steps:
     - uses: actions/checkout@v4
     - name: Set up JDK 17
