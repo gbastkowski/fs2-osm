@@ -45,6 +45,9 @@ object Dependencies {
     "org.typelevel"                    %% "otel4s-core"                               % Versions.otel4s)
 
   val otelJava = Seq(
+    // the SDK builds its config through the incubator at runtime; otel4s pulls in an
+    // old 1.61.0-alpha that still expects io.opentelemetry.api.internal.ConfigUtil
+    "io.opentelemetry"                  % "opentelemetry-api-incubator"               % Versions.opentelemetryAlpha,
     "io.opentelemetry"                  % "opentelemetry-exporter-logging"            % Versions.opentelemetry,
     "io.opentelemetry"                  % "opentelemetry-exporter-otlp"               % Versions.opentelemetry,
     "io.opentelemetry"                  % "opentelemetry-exporter-prometheus"         % Versions.opentelemetryAlpha,
