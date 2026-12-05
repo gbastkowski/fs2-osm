@@ -15,7 +15,7 @@ import io.opentelemetry.sdk.metrics.SdkMeterProvider
 import io.opentelemetry.sdk.metrics.`export`.PeriodicMetricReader
 import io.opentelemetry.sdk.resources.{Resource => JOtelResource}
 import io.opentelemetry.sdk.{OpenTelemetrySdk => JOpenTelemetrySdk}
-import io.opentelemetry.semconv.ResourceAttributes.*
+import io.opentelemetry.semconv.ServiceAttributes.*
 import java.time.Duration
 import org.typelevel.otel4s.Attribute
 import org.typelevel.otel4s.AttributeKey.string
