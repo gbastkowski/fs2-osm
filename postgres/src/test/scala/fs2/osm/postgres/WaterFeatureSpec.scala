@@ -6,6 +6,8 @@ import cats.implicits.*
 import doobie.*
 import doobie.implicits.*
 import weaver.*
+import com.opentable.db.postgres.embedded.EmbeddedPostgres
+import org.testcontainers.utility.DockerImageName
 
 object WaterFeatureSpec extends IOSuite {
   import WaterFeature.*
@@ -13,17 +15,19 @@ object WaterFeatureSpec extends IOSuite {
 
   override type Res = Transactor[IO]
   override def sharedResource: Resource[IO, Res] = {
-    val xa = Config("jdbc:postgresql:fs2-osm", "gunnar", "").transactor
-    val acquire =
-      for
-        _  <- Fragment.const(WaterFeature.tableDefinitions.head.drop).update.run.transact(xa)
-        _  <- Fragment.const(WaterFeature.tableDefinitions.head.create).update.run.transact(xa)
-      yield xa
-
-    Resource.make(acquire) { xa =>
-      // Fragment.const(WaterFeature.tableDefinitions.head.drop).update.run.transact(xa).as(())
-      IO.unit
-    }
+    // embedded PostGIS per suite, same as HighwayFeatureSpec; no local DB needed
+    val conn = Resource.make(IO(EmbeddedPostgres
+      .builder()
+      .setImage(DockerImageName.parse("postgis/postgis"))
+      .start()
+      .getPostgresDatabase()
+      .getConnection()))(c => IO(c.close()))
+    for
+      c  <- conn
+      xa  = Transactor.fromConnection[IO](c, logHandler = Option.empty)
+      _  <- Resource.eval(Fragment.const(WaterFeature.tableDefinitions.head.drop).update.run.transact(xa))
+      _  <- Resource.eval(Fragment.const(WaterFeature.tableDefinitions.head.create).update.run.transact(xa))
+    yield xa
   }
 
   test("simple waters from ways") { xa =>
