@@ -6,6 +6,9 @@ import cats.implicits.*
 import doobie.*
 import doobie.implicits.*
 import weaver.*
+import com.opentable.db.postgres.embedded.EmbeddedPostgres
+import org.testcontainers.utility.DockerImageName
+import fs2.osm.telemetry.Telemetry
 
 object AdministrativeBoundaryFeatureSpec extends IOSuite {
   import AdministrativeBoundaryFeature.*
@@ -13,18 +16,21 @@ object AdministrativeBoundaryFeatureSpec extends IOSuite {
 
   override type Res = Transactor[IO]
   override def sharedResource: Resource[IO, Res] = {
-    val xa = Config("jdbc:postgresql:fs2-osm", "gunnar", "").transactor
-
-    val acquire =
-      for
-        _  <- Fragment.const(tableDefinitions.head.drop).update.run.transact(xa)
-        _  <- Fragment.const(tableDefinitions.head.create).update.run.transact(xa)
-      yield xa
-
-    Resource.make(acquire) { xa =>
-      // Fragment.const(tableDefinitions.head.drop).update.run.transact(xa).as(())
-      IO.unit
-    }
+    // embedded PostGIS per suite, same as HighwayFeatureSpec; no local DB needed
+    val conn = Resource.make(IO(EmbeddedPostgres
+      .builder()
+      .setImage(DockerImageName.parse("postgis/postgis"))
+      .start()
+      .getPostgresDatabase()
+      .getConnection()))(c => IO(c.close()))
+    for
+      c  <- conn
+      xa  = Transactor.fromConnection[IO](c, logHandler = Option.empty)
+      // same schema setup as HighwayFeatureSpec: ways/nodes plus this feature's tables
+      _  <- Resource.eval(new PostgresExporter[IO](features = Nil, Telemetry.noop, xa).initSchema)
+      // AdministrativeBoundaryFeature is not an OptionalFeature, so its table is created here
+      _  <- Resource.eval(AdministrativeBoundaryFeature.tableDefinitions.traverse_ { t => Fragment.const(t.create).update.run.transact(xa).void })
+    yield xa
   }
 
   // test("simple waters from ways") { xa =>
