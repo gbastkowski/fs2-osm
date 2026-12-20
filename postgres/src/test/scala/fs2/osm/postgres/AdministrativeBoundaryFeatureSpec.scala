@@ -27,7 +27,9 @@ object AdministrativeBoundaryFeatureSpec extends IOSuite {
       c  <- conn
       xa  = Transactor.fromConnection[IO](c, logHandler = Option.empty)
       // same schema setup as HighwayFeatureSpec: ways/nodes plus this feature's tables
-      _  <- Resource.eval(new PostgresExporter[IO](features = List(AdministrativeBoundaryFeature), Telemetry.noop, xa).initSchema)
+      _  <- Resource.eval(new PostgresExporter[IO](features = Nil, Telemetry.noop, xa).initSchema)
+      // AdministrativeBoundaryFeature is not an OptionalFeature, so its table is created here
+      _  <- Resource.eval(AdministrativeBoundaryFeature.tableDefinitions.traverse_ { t => Fragment.const(t.create).update.run.transact(xa).void })
     yield xa
   }
 
