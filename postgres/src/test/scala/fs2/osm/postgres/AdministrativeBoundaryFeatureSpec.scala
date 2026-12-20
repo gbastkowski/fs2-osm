@@ -8,6 +8,7 @@ import doobie.implicits.*
 import weaver.*
 import com.opentable.db.postgres.embedded.EmbeddedPostgres
 import org.testcontainers.utility.DockerImageName
+import fs2.osm.telemetry.Telemetry
 
 object AdministrativeBoundaryFeatureSpec extends IOSuite {
   import AdministrativeBoundaryFeature.*
@@ -25,8 +26,8 @@ object AdministrativeBoundaryFeatureSpec extends IOSuite {
     for
       c  <- conn
       xa  = Transactor.fromConnection[IO](c, logHandler = Option.empty)
-      _  <- Resource.eval(Fragment.const(tableDefinitions.head.drop).update.run.transact(xa))
-      _  <- Resource.eval(Fragment.const(tableDefinitions.head.create).update.run.transact(xa))
+      // same schema setup as HighwayFeatureSpec: ways/nodes plus this feature's tables
+      _  <- Resource.eval(new PostgresExporter[IO](features = List(AdministrativeBoundaryFeature), Telemetry.noop, xa).initSchema)
     yield xa
   }
 
